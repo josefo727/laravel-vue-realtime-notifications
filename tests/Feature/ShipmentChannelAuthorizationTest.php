@@ -30,4 +30,29 @@ class ShipmentChannelAuthorizationTest extends TestCase
         $response->assertOk();
         $response->assertJsonStructure(['auth']);
     }
+
+    public function test_a_user_may_not_listen_to_the_private_channel_of_another_user(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/broadcasting/auth', [
+            'socket_id' => '1234.5678',
+            'channel_name' => "private-App.Models.User.{$otherUser->id}",
+        ]);
+
+        $response->assertForbidden();
+    }
+
+    public function test_a_guest_may_not_listen_to_any_private_channel(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/broadcasting/auth', [
+            'socket_id' => '1234.5678',
+            'channel_name' => "private-App.Models.User.{$user->id}",
+        ]);
+
+        $response->assertForbidden();
+    }
 }
