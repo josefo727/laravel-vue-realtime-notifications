@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\ShipmentStatus;
 use App\Events\ShipmentStatusUpdated;
 use App\Models\Shipment;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
@@ -34,5 +36,35 @@ class ShipmentStatusBroadcastTest extends TestCase
         $shipment->update(['tracking_number' => 'TRK-00000001']);
 
         Event::assertNotDispatched(ShipmentStatusUpdated::class);
+    }
+
+    public function test_the_announcement_is_broadcast_on_the_private_channel_of_the_owner(): void
+    {
+        $shipment = Shipment::factory()->create();
+
+        $event = new ShipmentStatusUpdated($shipment);
+
+        $this->assertInstanceOf(ShouldBroadcast::class, $event);
+        $this->assertEquals(
+            [new PrivateChannel("App.Models.User.{$shipment->user_id}")],
+            $event->broadcastOn(),
+        );
+    }
+
+    public function test_the_announcement_carries_the_shipment_and_its_new_status(): void
+    {
+        $shipment = Shipment::factory()->create([
+            'tracking_number' => 'TRK-12345678',
+            'status' => ShipmentStatus::InTransit,
+        ]);
+
+        $event = new ShipmentStatusUpdated($shipment);
+
+        $this->assertSame('shipment.status-updated', $event->broadcastAs());
+        $this->assertSame([
+            'id' => $shipment->id,
+            'tracking_number' => 'TRK-12345678',
+            'status' => 'in_transit',
+        ], $event->broadcastWith());
     }
 }
