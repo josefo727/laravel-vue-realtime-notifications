@@ -10,7 +10,5 @@ class ShipmentStatusUpdated
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public Shipment $shipment)
-    {
-    }
+    public function __construct(public Shipment $shipment) {}
 }
