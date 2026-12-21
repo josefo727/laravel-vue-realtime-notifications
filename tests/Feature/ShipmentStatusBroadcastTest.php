@@ -38,7 +38,7 @@ class ShipmentStatusBroadcastTest extends TestCase
         Event::assertNotDispatched(ShipmentStatusUpdated::class);
     }
 
-    public function test_the_announcement_is_broadcast_on_the_private_channel_of_the_owner(): void
+    public function test_the_announcement_is_broadcast_to_the_owner_and_to_the_administrators(): void
     {
         $shipment = Shipment::factory()->create();
 
@@ -46,7 +46,10 @@ class ShipmentStatusBroadcastTest extends TestCase
 
         $this->assertInstanceOf(ShouldBroadcast::class, $event);
         $this->assertEquals(
-            [new PrivateChannel("App.Models.User.{$shipment->user_id}")],
+            [
+                new PrivateChannel("App.Models.User.{$shipment->user_id}"),
+                new PrivateChannel('shipments'),
+            ],
             $event->broadcastOn(),
         );
     }
