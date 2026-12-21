@@ -25,4 +25,14 @@ class ShipmentStatusBroadcastTest extends TestCase
             fn (ShipmentStatusUpdated $event) => $event->shipment->is($shipment),
         );
     }
+
+    public function test_other_changes_to_a_shipment_announce_nothing(): void
+    {
+        Event::fake([ShipmentStatusUpdated::class]);
+        $shipment = Shipment::factory()->create();
+
+        $shipment->update(['tracking_number' => 'TRK-00000001']);
+
+        Event::assertNotDispatched(ShipmentStatusUpdated::class);
+    }
 }
