@@ -46,6 +46,27 @@ A running `queue:work` keeps the old code in memory. Restart it:
 ./vendor/bin/sail artisan queue:restart
 ```
 
+## See it work: `scripts/listen.mjs`
+
+A tiny Reverb client, no browser needed. It asks the application to authorise the channel for a user (the rules
+of `routes/channels.php`), subscribes and prints what arrives. With Reverb and the worker running:
+
+```bash
+./vendor/bin/sail node scripts/listen.mjs 2 private-App.Models.User.2
+./vendor/bin/sail node scripts/listen.mjs 3 private-shipments
+./vendor/bin/sail node scripts/listen.mjs 4 private-App.Models.User.2
+```
+
+```text
+User 2 is listening to private-App.Models.User.2. Waiting for events...
+shipment.status-updated {"id":2,"tracking_number":"TRK-80860264","status":"in_transit"}
+
+User 3 is listening to private-shipments. Waiting for events...
+shipment.status-updated {"id":2,"tracking_number":"TRK-80860264","status":"in_transit"}
+
+User 4 may not listen to private-App.Models.User.2.
+```
+
 ## Next
 
 Chapter 3: storing the notifications, so a user who was offline still sees them.
