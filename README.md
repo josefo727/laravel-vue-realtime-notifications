@@ -8,6 +8,7 @@ Each chapter is a branch that starts where the previous one ends, and a tag mark
 | Chapter | Branch | Notes |
 |---------|--------|-------|
 | 1. Environment and the first tested behaviour | `ch-01-environment` | [docs/01-environment.md](docs/01-environment.md) |
+| 2. Channels and authorisation | `ch-02-channels` | [docs/02-channels.md](docs/02-channels.md) |
 
 ## Stack
 
@@ -20,7 +21,7 @@ Requirements: Docker, and PHP 8.3+ with Composer on the host for the first insta
 
 ```bash
 git clone <this repository> && cd laravel-vue-realtime-notifications
-git switch ch-01-environment
+git switch ch-02-channels
 composer install
 cp .env.example .env
 php artisan key:generate
