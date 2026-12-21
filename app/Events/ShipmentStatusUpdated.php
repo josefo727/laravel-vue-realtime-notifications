@@ -22,6 +22,7 @@ class ShipmentStatusUpdated implements ShouldBroadcast
     {
         return [
             new PrivateChannel("App.Models.User.{$this->shipment->user_id}"),
+            new PrivateChannel('shipments'),
         ];
     }
 
