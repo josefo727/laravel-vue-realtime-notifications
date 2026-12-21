@@ -16,12 +16,14 @@ class Shipment extends Model
     /** @use HasFactory<ShipmentFactory> */
     use HasFactory;
 
-    /**
-     * @var array<string, class-string>
-     */
-    protected $dispatchesEvents = [
-        'updated' => ShipmentStatusUpdated::class,
-    ];
+    protected static function booted(): void
+    {
+        static::updated(function (Shipment $shipment): void {
+            if ($shipment->wasChanged('status')) {
+                ShipmentStatusUpdated::dispatch($shipment);
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
