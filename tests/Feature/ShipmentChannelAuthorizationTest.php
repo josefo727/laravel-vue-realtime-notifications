@@ -10,6 +10,14 @@ class ShipmentChannelAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['broadcasting.default' => 'reverb']);
+        require base_path('routes/channels.php');
+    }
+
     public function test_a_user_may_listen_to_their_own_private_channel(): void
     {
         $user = User::factory()->create();
