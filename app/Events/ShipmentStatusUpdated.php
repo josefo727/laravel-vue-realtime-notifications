@@ -20,10 +20,7 @@ class ShipmentStatusUpdated implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new PrivateChannel("App.Models.User.{$this->shipment->user_id}"),
-            new PrivateChannel('shipments'),
-        ];
+        return [new PrivateChannel('shipments')];
     }
 
     public function broadcastAs(): string
