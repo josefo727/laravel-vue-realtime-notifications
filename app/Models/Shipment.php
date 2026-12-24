@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\ShipmentStatus;
 use App\Events\ShipmentStatusUpdated;
-use App\Notifications\ShipmentStatusChanged;
 use Database\Factories\ShipmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +21,6 @@ class Shipment extends Model
         static::updated(function (Shipment $shipment): void {
             if ($shipment->wasChanged('status')) {
                 ShipmentStatusUpdated::dispatch($shipment);
-                $shipment->user->notify(new ShipmentStatusChanged($shipment));
             }
         });
     }
