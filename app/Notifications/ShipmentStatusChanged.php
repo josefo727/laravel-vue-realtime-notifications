@@ -4,9 +4,10 @@ namespace App\Notifications;
 
 use App\Models\Shipment;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ShipmentStatusChanged extends Notification
+class ShipmentStatusChanged extends Notification implements ShouldQueue
 {
     use Queueable;
 
