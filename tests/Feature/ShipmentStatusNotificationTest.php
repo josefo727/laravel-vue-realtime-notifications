@@ -102,4 +102,15 @@ class ShipmentStatusNotificationTest extends TestCase
         );
         $this->assertSame(0, $shipment->user->notifications()->count());
     }
+
+    public function test_the_notification_tells_the_status_of_its_change_even_if_the_shipment_moved_on(): void
+    {
+        $shipment = Shipment::factory()->create(['status' => ShipmentStatus::InTransit]);
+        $notification = new ShipmentStatusChanged($shipment);
+        $shipment->updateQuietly(['status' => ShipmentStatus::Delivered]);
+
+        $queued = unserialize(serialize($notification));
+
+        $this->assertSame('in_transit', $queued->toArray($shipment->user)['status']);
+    }
 }
