@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\ShipmentStatus;
+use App\Events\ShipmentStatusUpdated;
 use App\Models\Shipment;
 use App\Notifications\ShipmentStatusChanged;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -74,5 +75,15 @@ class ShipmentStatusNotificationTest extends TestCase
                 return true;
             },
         );
+    }
+
+    public function test_whoever_announces_a_status_change_also_notifies_the_owner(): void
+    {
+        Notification::fake();
+        $shipment = Shipment::factory()->create();
+
+        ShipmentStatusUpdated::dispatch($shipment);
+
+        Notification::assertSentTo($shipment->user, ShipmentStatusChanged::class);
     }
 }
