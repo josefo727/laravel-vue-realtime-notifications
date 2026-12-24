@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\ShipmentStatus;
 use App\Models\Shipment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,7 +14,12 @@ class ShipmentStatusChanged extends Notification implements ShouldQueue
 
     public const TYPE = 'shipment.status-changed';
 
-    public function __construct(public Shipment $shipment) {}
+    public ShipmentStatus $status;
+
+    public function __construct(public Shipment $shipment)
+    {
+        $this->status = $shipment->status;
+    }
 
     /**
      * Get the notification's delivery channels.
@@ -45,7 +51,7 @@ class ShipmentStatusChanged extends Notification implements ShouldQueue
         return [
             'shipment_id' => $this->shipment->id,
             'tracking_number' => $this->shipment->tracking_number,
-            'status' => $this->shipment->status->value,
+            'status' => $this->status->value,
         ];
     }
 }
