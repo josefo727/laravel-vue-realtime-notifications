@@ -55,4 +55,16 @@ class UnreadNotificationsTest extends TestCase
 
         $response->assertUnauthorized();
     }
+
+    public function test_a_notification_already_read_is_not_delivered_again(): void
+    {
+        $shipment = Shipment::factory()->create();
+        $shipment->update(['status' => ShipmentStatus::InTransit]);
+        $shipment->user->notifications()->sole()->markAsRead();
+
+        $response = $this->actingAs($shipment->user)->getJson('/notifications');
+
+        $response->assertOk();
+        $response->assertExactJson([]);
+    }
 }
