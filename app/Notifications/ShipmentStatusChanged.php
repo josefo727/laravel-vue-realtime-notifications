@@ -22,13 +22,22 @@ class ShipmentStatusChanged extends Notification
         return ['database'];
     }
 
+    public function databaseType(object $notifiable): string
+    {
+        return 'shipment.status-changed';
+    }
+
     /**
      * Get the array representation of the notification.
      *
-     * @return array<string, mixed>
+     * @return array{shipment_id: int, tracking_number: string, status: string}
      */
     public function toArray(object $notifiable): array
     {
-        return [];
+        return [
+            'shipment_id' => $this->shipment->id,
+            'tracking_number' => $this->shipment->tracking_number,
+            'status' => $this->shipment->status->value,
+        ];
     }
 }
