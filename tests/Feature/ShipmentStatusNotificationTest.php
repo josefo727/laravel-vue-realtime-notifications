@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Enums\ShipmentStatus;
 use App\Models\Shipment;
 use App\Notifications\ShipmentStatusChanged;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Events\BroadcastNotificationCreated;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -43,5 +46,33 @@ class ShipmentStatusNotificationTest extends TestCase
             'tracking_number' => 'TRK-12345678',
             'status' => 'in_transit',
         ], $notification->data);
+    }
+
+    public function test_an_owner_who_is_connected_receives_the_same_notification_at_once(): void
+    {
+        Event::fake([BroadcastNotificationCreated::class]);
+        $shipment = Shipment::factory()->create(['status' => ShipmentStatus::Pending]);
+
+        $shipment->update(['status' => ShipmentStatus::InTransit]);
+
+        $stored = $shipment->user->notifications()->sole();
+        Event::assertDispatched(
+            BroadcastNotificationCreated::class,
+            function (BroadcastNotificationCreated $event) use ($shipment, $stored) {
+                $this->assertEquals(
+                    [new PrivateChannel("App.Models.User.{$shipment->user_id}")],
+                    $event->broadcastOn(),
+                );
+                $this->assertSame([
+                    'shipment_id' => $shipment->id,
+                    'tracking_number' => $shipment->tracking_number,
+                    'status' => 'in_transit',
+                    'id' => $stored->id,
+                    'type' => 'shipment.status-changed',
+                ], $event->broadcastWith());
+
+                return true;
+            },
+        );
     }
 }
