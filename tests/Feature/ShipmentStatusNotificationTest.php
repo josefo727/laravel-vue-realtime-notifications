@@ -9,8 +9,10 @@ use App\Notifications\ShipmentStatusChanged;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Events\BroadcastNotificationCreated;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ShipmentStatusNotificationTest extends TestCase
@@ -85,5 +87,19 @@ class ShipmentStatusNotificationTest extends TestCase
         ShipmentStatusUpdated::dispatch($shipment);
 
         Notification::assertSentTo($shipment->user, ShipmentStatusChanged::class);
+    }
+
+    public function test_the_status_change_does_not_wait_for_the_notification_to_be_sent(): void
+    {
+        Queue::fake();
+        $shipment = Shipment::factory()->create(['status' => ShipmentStatus::Pending]);
+
+        $shipment->update(['status' => ShipmentStatus::InTransit]);
+
+        Queue::assertPushed(
+            SendQueuedNotifications::class,
+            fn (SendQueuedNotifications $job) => $job->notification instanceof ShipmentStatusChanged,
+        );
+        $this->assertSame(0, $shipment->user->notifications()->count());
     }
 }
