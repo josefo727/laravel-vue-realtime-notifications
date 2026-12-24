@@ -10,7 +10,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         return response()->json(
-            $request->user()->notifications->map->only(['id', 'type', 'data', 'created_at']),
+            $request->user()->unreadNotifications->map->only(['id', 'type', 'data', 'created_at']),
         );
     }
 }
