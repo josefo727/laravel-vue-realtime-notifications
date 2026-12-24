@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Enums\ShipmentStatus;
 use App\Models\Shipment;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -13,7 +14,12 @@ class ShipmentStatusUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Shipment $shipment) {}
+    public ShipmentStatus $status;
+
+    public function __construct(public Shipment $shipment)
+    {
+        $this->status = $shipment->status;
+    }
 
     /**
      * @return array<int, PrivateChannel>
@@ -36,7 +42,7 @@ class ShipmentStatusUpdated implements ShouldBroadcast
         return [
             'id' => $this->shipment->id,
             'tracking_number' => $this->shipment->tracking_number,
-            'status' => $this->shipment->status->value,
+            'status' => $this->status->value,
         ];
     }
 }
