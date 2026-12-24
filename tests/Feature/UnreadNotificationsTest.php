@@ -48,4 +48,11 @@ class UnreadNotificationsTest extends TestCase
             ],
         ]);
     }
+
+    public function test_a_guest_gets_no_notifications(): void
+    {
+        $response = $this->getJson('/notifications');
+
+        $response->assertUnauthorized();
+    }
 }
