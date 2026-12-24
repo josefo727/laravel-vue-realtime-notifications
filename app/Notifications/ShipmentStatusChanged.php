@@ -19,10 +19,15 @@ class ShipmentStatusChanged extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     public function databaseType(object $notifiable): string
+    {
+        return 'shipment.status-changed';
+    }
+
+    public function broadcastType(): string
     {
         return 'shipment.status-changed';
     }
