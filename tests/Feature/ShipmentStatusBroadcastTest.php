@@ -8,7 +8,10 @@ use App\Models\Shipment;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
+use RuntimeException;
 use Tests\TestCase;
 
 class ShipmentStatusBroadcastTest extends TestCase
@@ -74,5 +77,23 @@ class ShipmentStatusBroadcastTest extends TestCase
         $queued = unserialize(serialize($event));
 
         $this->assertSame('in_transit', $queued->broadcastWith()['status']);
+    }
+
+    public function test_a_status_change_that_is_rolled_back_sends_nothing_to_the_queue(): void
+    {
+        Queue::fake();
+        $shipment = Shipment::factory()->create(['status' => ShipmentStatus::Pending]);
+
+        try {
+            DB::transaction(function () use ($shipment): void {
+                $shipment->update(['status' => ShipmentStatus::InTransit]);
+
+                throw new RuntimeException('Something failed after the change.');
+            });
+        } catch (RuntimeException) {
+        }
+
+        $this->assertSame(ShipmentStatus::Pending, $shipment->fresh()->status);
+        Queue::assertNothingPushed();
     }
 }
