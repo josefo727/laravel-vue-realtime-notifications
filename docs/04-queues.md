@@ -9,6 +9,8 @@
   The notification row and its broadcast are written by the worker.
 - The notification and the announcement keep the status of **their** change. A queued job stores the model's id
   and reads the model again when it runs, so without this two quick changes would both say the last status.
+- `ShipmentStatusUpdated` implements `ShouldDispatchAfterCommit`: a status change inside a database transaction is
+  announced (and its owner notified) only once the transaction commits. If it rolls back, nothing reaches the queue.
 - Supervisor runs the queue worker and Reverb inside the Sail container, and starts them again when they stop.
 
 ## The trap: a queued job reads the model when it runs, not when it was queued
@@ -46,7 +48,12 @@ Supervisor's default (`unexpected`), an exit with status 0 is expected and the w
 ./vendor/bin/sail logs -f laravel.test
 ```
 
-A job that fails three times goes to the `failed_jobs` table: `sail artisan queue:failed`, `sail artisan queue:retry all`.
+A job that fails three times goes to the `failed_jobs` table: `./vendor/bin/sail artisan queue:failed`,
+`./vendor/bin/sail artisan queue:retry all`.
+
+Known limit: if a shipment is deleted before the worker runs, the queued notification cannot load it, fails three
+times and lands in `failed_jobs` (`SendQueuedNotifications` does not delete jobs whose models are missing; broadcast
+events do). `#[DeleteWhenMissingModels]` on the notification changes that when the app can delete shipments.
 
 ## Tests
 
@@ -56,8 +63,13 @@ A job that fails three times goes to the `failed_jobs` table: `sail artisan queu
 2. the status change does not wait for the notification to be sent;
 3. the notification tells the status of its change, even if the shipment moved on.
 
-`tests/Feature/ShipmentStatusBroadcastTest.php`: the announcement tells the status of its change, even if the
-shipment moved on.
+`tests/Feature/ShipmentStatusBroadcastTest.php`:
+
+1. the announcement tells the status of its change, even if the shipment moved on;
+2. a status change that is rolled back sends nothing to the queue.
+
+Inside a test, `RefreshDatabase` wraps everything in a transaction that never commits. Laravel's testing transactions
+manager counts that outer transaction as committed, so after-commit work still runs in the other tests.
 
 ## See it work
 
@@ -79,4 +91,6 @@ Illuminate\Notifications\Events\BroadcastNotificationCreated {"shipment_id":5,"t
 
 ## Next
 
-Chapter 5: the browser. Echo and Vue receive the notifications, tested with Vitest.
+Chapter 5: the browser. A minimal sign-in (the private channels and `GET /notifications` need a real session), then
+Echo and Vue receive the notifications, tested with Vitest. Marking notifications as read comes with the interface
+in chapter 6.
