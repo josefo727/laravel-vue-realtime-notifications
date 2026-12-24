@@ -10,6 +10,8 @@ class ShipmentStatusChanged extends Notification
 {
     use Queueable;
 
+    public const TYPE = 'shipment.status-changed';
+
     public function __construct(public Shipment $shipment) {}
 
     /**
@@ -24,12 +26,12 @@ class ShipmentStatusChanged extends Notification
 
     public function databaseType(object $notifiable): string
     {
-        return 'shipment.status-changed';
+        return self::TYPE;
     }
 
     public function broadcastType(): string
     {
-        return 'shipment.status-changed';
+        return self::TYPE;
     }
 
     /**
