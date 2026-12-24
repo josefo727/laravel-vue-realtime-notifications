@@ -64,4 +64,15 @@ class ShipmentStatusBroadcastTest extends TestCase
             'status' => 'in_transit',
         ], $event->broadcastWith());
     }
+
+    public function test_the_announcement_tells_the_status_of_its_change_even_if_the_shipment_moved_on(): void
+    {
+        $shipment = Shipment::factory()->create(['status' => ShipmentStatus::InTransit]);
+        $event = new ShipmentStatusUpdated($shipment);
+        $shipment->updateQuietly(['status' => ShipmentStatus::Delivered]);
+
+        $queued = unserialize(serialize($event));
+
+        $this->assertSame('in_transit', $queued->broadcastWith()['status']);
+    }
 }
